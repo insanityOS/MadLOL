@@ -43,6 +43,25 @@ typedef struct {
   uint8_t* bitmap;
 } MadLOL_Pattern;
 
+/*! @brief Transparent pattern type definition.
+ *
+ * Transparent pattern type definition. Each byte represents a single pixel. A literal value of 0 means fully
+ * transparent, meaning only the background color is rendered. 255 represents full opacity such that only the
+ * foreground color is rendered. Values in between represent varying levels of transparency.
+ *
+ * The bitmap must be defined as a 2D array of size [size.width] by [size.height].
+ *
+ *  @var MadLOL_TransPattern::size
+ * Size of the pattern in Pixels.
+ *
+ *  @var MadLOL_TransPattern::bitmap
+ * Pointer to the 2D byte array in memory.
+ */
+typedef struct {
+  MadLOL_Size size;
+  MadLOL_Alpha* alphamap;
+} MadLOL_TransPattern;
+
 /*! @brief Apply Pattern into the Frame Buffer.
  *
  * Applies the pattern into the Frame Buffer with the selected color.
