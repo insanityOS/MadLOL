@@ -43,4 +43,25 @@ typedef struct {
  */
 MadLOL_Status_t MadLOL_printString(MadLOL_FrameBuffer fb, MadLOL_String str, MadLOL_Coord coord, MadLOL_Color color);
 
+/*! @brief Print a string with anti-aliasing.
+ *
+ * Prints a string into the buffer at the specified coordinate. At least part of the string must be within the bounds
+ * of the frame buffer, or this operation will fail with @ref LOL_BADBOUNDS. Standard null checks are applied to both
+ * the frame buffer and the string. String length must be at least 1 or this operation will fail with @ref LOL_BADPARAM.
+ * If the string contains an invalid character (i.e. non-ASCII), this operation will fail with @ref LOL_BADCHAR upon
+ * reaching the character (which can result in a partial print). ASCII control characters are treated as regular
+ * printable characters without regard to their normal control functionality.
+ * Uses the current active font map as set by @ref MadLOL_setFont().
+ *
+ *  @param fb: Frame Buffer to write into.
+ *  @param str: String to write into frame buffer.
+ *  @param coord: Bottom leftmost pixel in the string block to write.
+ *  @param color: Color to draw string as.
+ *  @returns Returns @ref LOL_SUCCESS if successful, and an appropriate failure mode otherwise.
+ */
+MadLOL_Status_t MadLOL_printString_antialias(MadLOL_FrameBuffer fb,
+                                             MadLOL_String str,
+                                             MadLOL_Coord coord,
+                                             MadLOL_Color color);
+
 #endif
