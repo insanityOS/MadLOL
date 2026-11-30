@@ -1,6 +1,8 @@
 *.swp
 *.vim
 build/
+fonts/
+generated/
 tags
 *.lock
 *.out
