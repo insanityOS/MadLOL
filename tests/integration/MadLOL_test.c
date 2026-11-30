@@ -49,6 +49,10 @@ int main(void) {
   MadLOL_Coord test1_coord = {.x = 0, .y = IMAGE_HEIGHT - 9 * 4};
   MadLOL_Coord test2_coord = {.x = 0, .y = IMAGE_HEIGHT - 9 * 5};
   MadLOL_Coord test3_coord = {.x = 0, .y = IMAGE_HEIGHT - 9 * 6};
+  MadLOL_Coord test4_coord = {.x = 30, .y = IMAGE_HEIGHT - 13 * 8};
+  MadLOL_Coord test5_coord = {.x = 30, .y = IMAGE_HEIGHT - 13 * 9};
+  MadLOL_Coord test6_coord = {.x = 30, .y = IMAGE_HEIGHT - 13 * 10};
+  MadLOL_Coord test7_coord = {.x = 30, .y = IMAGE_HEIGHT - 13 * 11};
 
   MadLOL_Color color_white = {.R = 31, .G = 63, .B = 31};
   MadLOL_Color color_black = {.R = 0, .G = 0, .B = 0};
@@ -66,6 +70,10 @@ int main(void) {
   MadLOL_printString(fb, test1_str, test1_coord, color_0);
   MadLOL_printString(fb, test2_str, test2_coord, color_1);
   MadLOL_printString(fb, test3_str, test3_coord, color_2);
+  MadLOL_printString_antialias(fb, test0_str, test4_coord, color_white);
+  MadLOL_printString_antialias(fb, test1_str, test5_coord, color_white);
+  MadLOL_printString_antialias(fb, test2_str, test6_coord, color_white);
+  MadLOL_printString_antialias(fb, test3_str, test7_coord, color_white);
 
   MadLOL_fillBlock(fb, (MadLOL_Size){.width = IMAGE_WIDTH, .height = 9 * 3},
                    (MadLOL_Coord){.x = 0, .y = IMAGE_HEIGHT - 9 * 9}, color_white);
