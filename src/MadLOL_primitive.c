@@ -30,7 +30,6 @@ static bool shouldExpressPixel(int32_t i,
   int32_t width_bytes = ((pattern.size.width - 1) / 8) + 1;
   int32_t widthByteNumber = i / 8;
 
-  // ##### Fuck me dead, I can't figure this out.
   uint8_t bitmap_byte = pattern.bitmap[width_bytes * (pattern.size.height - j - 1) + widthByteNumber];
 
   return (bitmap_byte & (0x80 >> i % 8));
@@ -58,6 +57,46 @@ MadLOL_Status_t MadLOL_applyPattern(MadLOL_FrameBuffer fb,
       if (shouldExpressPixel(i, j, pattern, fb, targetCoord)) {
         MadLOL_Pixel* targetPixel = getPixel(fb, targetCoord);
         setColor_status = MadLOL_setColor(targetPixel, color);
+      }
+
+      if (setColor_status != LOL_SUCCESS)
+        return setColor_status | LOL_INNERFAIL;
+    }
+  }
+
+  return setColor_status;
+}
+
+static bool pixelInRange(MadLOL_FrameBuffer fb, MadLOL_Coord coord) {
+  if ((coord.x < 0) || (coord.x >= fb.size.width))
+    return false;
+  if ((coord.y < 0) || (coord.y >= fb.size.height))
+    return false;
+  return true;
+}
+
+MadLOL_Status_t MadLOL_applyTransPattern(MadLOL_FrameBuffer fb,
+                                         MadLOL_TransPattern pattern,
+                                         MadLOL_Coord coord,
+                                         MadLOL_Color color) {
+  if ((!fb.frame) || (!pattern.alphamap))
+    return LOL_NULLPTR;
+
+  if (!areBoundsSane(fb, coord, pattern.size))
+    return LOL_BADBOUNDS;
+
+  if ((pattern.size.width == 0) || (pattern.size.height == 0))
+    return LOL_BADPARAM;
+
+  MadLOL_Status_t setColor_status = LOL_SUCCESS;
+
+  for (int32_t j = 0; j < pattern.size.height; j++) {
+    for (int32_t i = 0; i < pattern.size.width; i++) {
+      MadLOL_Coord targetCoord = {.x = i + coord.x, .y = j + coord.y};
+
+      if (pixelInRange(fb, targetCoord)) {
+        MadLOL_Pixel* targetPixel = getPixel(fb, targetCoord);
+        setColor_status = MadLOL_setAlpha(targetPixel, color, pattern.alphamap[j * pattern.size.width + i]);
       }
 
       if (setColor_status != LOL_SUCCESS)

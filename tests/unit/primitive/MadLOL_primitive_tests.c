@@ -257,6 +257,186 @@ void test_applyPattern_fail_setColor_last(void) {
   TEST_ASSERT_EQUAL(status_expected, MadLOL_applyPattern(fb_test, pattern_test, coord_test, color_test));
 }
 
+void test_applyTransPattern_success_allIn(void) {
+  const MadLOL_Status_t status_expected = LOL_SUCCESS;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 1, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {0, 0};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  for (int32_t i = 0; i < 8; i++) {
+    MadLOL_setAlpha_ExpectAndReturn(&frame_test[i + TEST_WIDTH_LARGE], color_test, alphamap[0][i], status_expected);
+  }
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_success_edgeLowerLeft(void) {
+  const MadLOL_Status_t status_expected = LOL_SUCCESS;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[2][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55},
+                                  {0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 2, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {-1, -7};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  MadLOL_setAlpha_ExpectAnyArgsAndReturn(status_expected);
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+  verifyTest();
+}
+
+void test_applyTransPattern_success_edgeUpperRight(void) {
+  const MadLOL_Status_t status_expected = LOL_SUCCESS;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[2][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55},
+                                  {0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 2, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {TEST_WIDTH_LARGE - 1, TEST_HEIGHT_LARGE - 2};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  MadLOL_setAlpha_ExpectAnyArgsAndReturn(status_expected);
+  MadLOL_setAlpha_ExpectAnyArgsAndReturn(status_expected);
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_badBounds_above(void) {
+  const MadLOL_Status_t status_expected = LOL_BADBOUNDS;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 1, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {0, TEST_HEIGHT_LARGE};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_badBounds_below(void) {
+  const MadLOL_Status_t status_expected = LOL_BADBOUNDS;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 1, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {0, -TEST_HEIGHT_LARGE};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_badBounds_right(void) {
+  const MadLOL_Status_t status_expected = LOL_BADBOUNDS;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 1, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {TEST_WIDTH_LARGE, 0};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_badBounds_left(void) {
+  const MadLOL_Status_t status_expected = LOL_BADBOUNDS;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 1, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {-TEST_WIDTH_SMALL, 0};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_badParam_patternWidth(void) {
+  const MadLOL_Status_t status_expected = LOL_BADPARAM;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 0, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {1, 1};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_badParam_patternHeight(void) {
+  const MadLOL_Status_t status_expected = LOL_BADPARAM;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 1, .height = 0}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {1, 1};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_nullPointerFrame(void) {
+  const MadLOL_Status_t status_expected = LOL_NULLPTR;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 1, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {0, 0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = NULL};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_nullPointerPattern(void) {
+  const MadLOL_Status_t status_expected = LOL_NULLPTR;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 1, .height = 8}, .alphamap = NULL};
+  const MadLOL_Coord coord_test = {0, 0};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
+void test_applyTransPattern_fail_setColor_first(void) {
+  const MadLOL_Status_t status_expected = LOL_NULLPTR | LOL_INNERFAIL;
+
+  const MadLOL_Size frameSize_test = {.width = TEST_WIDTH_LARGE, .height = TEST_HEIGHT_LARGE};
+  const uint8_t alphamap[1][8] = {{0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55}};
+  const MadLOL_TransPattern pattern_test = {.size = {.width = 8, .height = 8}, .alphamap = (uint8_t*)alphamap};
+  const MadLOL_Coord coord_test = {0, 0};
+  MadLOL_Pixel frame_test[TEST_WIDTH_LARGE * TEST_HEIGHT_LARGE] = {0};
+  MadLOL_FrameBuffer fb_test = {.size = frameSize_test, .frame = (MadLOL_Pixel*)frame_test};
+  MadLOL_Color color_test = {.R = 31, .G = 63, .B = 31};
+
+  MadLOL_setAlpha_ExpectAndReturn(&frame_test[0 + TEST_WIDTH_LARGE * 0], color_test, alphamap[0][0], LOL_NULLPTR);
+
+  TEST_ASSERT_EQUAL(status_expected, MadLOL_applyTransPattern(fb_test, pattern_test, coord_test, color_test));
+}
+
 void test_fillBlock_success_allIn(void) {
   const MadLOL_Status_t status_expected = LOL_SUCCESS;
 
@@ -495,6 +675,18 @@ int main(void) {
   RUN_TEST(test_applyPattern_fail_nullPointerPattern);
   RUN_TEST(test_applyPattern_fail_setColor_first);
   RUN_TEST(test_applyPattern_fail_setColor_last);
+  RUN_TEST(test_applyTransPattern_success_allIn);
+  RUN_TEST(test_applyTransPattern_success_edgeLowerLeft);
+  RUN_TEST(test_applyTransPattern_success_edgeUpperRight);
+  RUN_TEST(test_applyTransPattern_fail_badBounds_above);
+  RUN_TEST(test_applyTransPattern_fail_badBounds_below);
+  RUN_TEST(test_applyTransPattern_fail_badBounds_right);
+  RUN_TEST(test_applyTransPattern_fail_badBounds_left);
+  RUN_TEST(test_applyTransPattern_fail_badParam_patternWidth);
+  RUN_TEST(test_applyTransPattern_fail_badParam_patternHeight);
+  RUN_TEST(test_applyTransPattern_fail_nullPointerFrame);
+  RUN_TEST(test_applyTransPattern_fail_nullPointerPattern);
+  RUN_TEST(test_applyTransPattern_fail_setColor_first);
   RUN_TEST(test_fillBlock_success_allIn);
   RUN_TEST(test_fillBlock_success_edgeLowerLeft);
   RUN_TEST(test_fillBlock_success_edgeUpperRight);
