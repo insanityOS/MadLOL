@@ -8,14 +8,15 @@ PUML_OPTS += -tsvg -o $(DIAG_DIR)
 
 # Source path options
 INC   += -I$(PROJECT_ROOT)/inc
+INC   += -I$(PROJECT_ROOT)/generated/inc
 VPATH += $(PROJECT_ROOT)/src
+VPATH += $(PROJECT_ROOT)/generated/src
 
 # Compiler options
 CC       = gcc
 OBJCOPY  = objcopy
 GDB      = gdb
 CFLAGS  += -Wall -Werror -Wno-packed-bitfield-compat
-LDFLAGS += -Wl,-Map=$*.map
 
 # Common coverage options
 LCOV_OPTS += --rc branch_coverage=1 

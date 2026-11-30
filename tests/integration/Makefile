@@ -23,3 +23,6 @@ test: $(BUILD_DIR)/$(TARGET).elf
 	@rm -f test_image.bmp
 	@printf "\e[31m\nExecuting $(TARGET).elf\n\n\e[0m"
 	@./build/$(TARGET).elf
+
+clean:
+	rm -rf ./build ./*.bmp

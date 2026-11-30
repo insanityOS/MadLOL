@@ -34,6 +34,6 @@ docs:
 
 clean:
 	@$(foreach test, $(TESTS), make -C $(test) clean || exit $?;)
-	rm -rf build docs
+	rm -rf build docs fonts
 
 .PHONY: tests doxygen clean

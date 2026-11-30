@@ -43,6 +43,25 @@ typedef struct {
   uint8_t* bitmap;
 } MadLOL_Pattern;
 
+/*! @brief Transparent pattern type definition.
+ *
+ * Transparent pattern type definition. Each byte represents a single pixel. A literal value of 0 means fully
+ * transparent, meaning only the background color is rendered. 255 represents full opacity such that only the
+ * foreground color is rendered. Values in between represent varying levels of transparency.
+ *
+ * The bitmap must be defined as a 2D array of size [size.width] by [size.height].
+ *
+ *  @var MadLOL_TransPattern::size
+ * Size of the pattern in Pixels.
+ *
+ *  @var MadLOL_TransPattern::bitmap
+ * Pointer to the 2D byte array in memory.
+ */
+typedef struct {
+  MadLOL_Size size;
+  MadLOL_Alpha* alphamap;
+} MadLOL_TransPattern;
+
 /*! @brief Apply Pattern into the Frame Buffer.
  *
  * Applies the pattern into the Frame Buffer with the selected color.
@@ -62,6 +81,26 @@ MadLOL_Status_t MadLOL_applyPattern(MadLOL_FrameBuffer fb,
                                     MadLOL_Pattern pattern,
                                     MadLOL_Coord coord,
                                     MadLOL_Color color);
+
+/*! @brief Apply Transparency Pattern into the Frame Buffer.
+ *
+ * Applies the transparency pattern into the Frame Buffer with the selected color.
+ *
+ * Bad returns can be generated under the following circumstances:
+ *  1. A null pointer is passed in either @c fb or @c pattern (@ref LOL_NULLPTR)
+ *  2. No part of the @c pattern exists within the Frame Buffer for the given @c coord (@ref LOL_BADBOUNDS)
+ *  3. Any inner function call returns a non-success status (@ref LOL_INNERFAIL). Non-success status is also sent.
+ *
+ *  @param fb: Frame buffer in which to apply pattern.
+ *  @param pattern: Pattern to apply.
+ *  @param coord: Where to apply bottom leftmost pixel.
+ *  @param color: Color to apply on pattern.
+ *  @returns Returns @ref LOL_SUCCESS if operation completed successfully, relevant failure status otherwise.
+ */
+MadLOL_Status_t MadLOL_applyTransPattern(MadLOL_FrameBuffer fb,
+                                         MadLOL_TransPattern pattern,
+                                         MadLOL_Coord coord,
+                                         MadLOL_Color color);
 
 /*! @brief Fill a block in the Frame Buffer with the specified color.
  *
